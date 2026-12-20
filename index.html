@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לוח תוצאות ספורט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7ECF1;--surface:#FFFFFF;--ink:#0F1B26;--muted:#586677;--line:#D3DBE3;
+  --tile:#0F1B26;--tile-ink:#F4F7F2;--win:#17894A;--loss:#C2402F;--lg:#3D1A78;
+  --disp:"Karantina","Heebo",system-ui,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#09111A;--surface:#121D29;--ink:#E9EEF3;--muted:#8FA0B2;--line:#223141;--tile:#04080D;--win:#3DD08A;--loss:#F07A6A;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#09111A;--surface:#121D29;--ink:#E9EEF3;--muted:#8FA0B2;--line:#223141;--tile:#04080D;--win:#3DD08A;--loss:#F07A6A;color-scheme:dark}
+:root[data-lg="epl"]{--lg:#3D1A78}
+:root[data-lg="liga"]{--lg:#D8412A}
+:root[data-lg="seria"]{--lg:#0B6E8A}
+:root[data-lg="bun"]{--lg:#9E1B32}
+:root[data-lg="l1"]{--lg:#2B3A8C}
+:root[data-lg="il"]{--lg:#1769C9}
+:root[data-lg="ucl"]{--lg:#0B1F5C}
+:root[data-lg="nba"]{--lg:#C4500E}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+h1{margin:0;font:700 34px/1 var(--disp);letter-spacing:.01em}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:999px;font:500 15px/1 "Heebo",sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.chip[aria-pressed="true"]{background:var(--lg);color:#fff;border-color:var(--lg);font-weight:700}
+.chip:focus-visible,.tab:focus-visible,.theme:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--lg);color:#fff;border-radius:22px;padding:18px 20px 16px;margin:0 0 14px}
+.hero .mark{position:absolute;inset-inline-start:-46px;bottom:-70px;width:250px;height:250px;z-index:-1;opacity:.17;pointer-events:none}
+.lgtitle{display:flex;align-items:center;gap:14px;margin:0}
+.bigflag{font-size:36px;line-height:1}
+.lgtitle span:last-child{font:700 46px/.95 var(--disp);letter-spacing:.01em}
+.demo{margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.86);display:flex;align-items:center;gap:8px}
+.demo::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.demo.real::before{background:#6BF2A8}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.tab{background:none;border:0;border-radius:10px;padding:11px 4px;font:500 15px/1 "Heebo",sans-serif;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.round{font-size:13px;font-weight:700;color:var(--muted);padding:14px 16px 2px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.match:last-child{border-bottom:0}
+.round + .match{padding-top:8px}
+.team{display:flex;align-items:center;gap:9px;min-width:0;font-size:15px;line-height:1.25}
+.team.away{justify-content:flex-end;text-align:end}
+.team.w{font-weight:700}
+.match:has(.team.w) .team:not(.w){color:var(--muted)}
+.tn{min-width:0}
+.crest{width:27px;height:30px;flex:none}
+.tcell{display:flex;align-items:center;gap:8px}
+.tcell .crest{width:22px;height:25px}
+.score{display:inline-flex;align-items:center;justify-content:center;gap:7px;direction:ltr;min-width:88px;padding:5px 12px 2px;border-radius:9px;background:var(--tile);color:var(--tile-ink);font:700 36px/1 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.score i{font-style:normal;font-size:22px;opacity:.45}
+.score .lo{opacity:.5}
+.when{min-width:88px;padding:5px 10px 3px;border-radius:9px;background:var(--tile);color:var(--tile-ink);text-align:center;white-space:nowrap}
+.when span{display:block;font-size:11px;line-height:1.3;opacity:.7}
+.when b{display:block;font:700 30px/1 var(--disp);letter-spacing:.02em}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 5px;text-align:center;font-size:15px;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:13px;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:start}
+td.n{font-weight:500;min-width:0;white-space:normal;line-height:1.2}
+tr:first-child td.n{font-weight:700}
+td.pos{width:34px;padding-inline:2px;font:700 21px/1 var(--disp);color:var(--muted);border-inline-start:4px solid transparent}
+tr.z1 td.pos{border-inline-start-color:var(--win)}
+tr.z2 td.pos{border-inline-start-color:var(--loss)}
+td.pts{font:700 25px/1 var(--disp);padding-inline:8px}
+td.gh{text-align:start;background:var(--bg);font:700 22px/1 var(--disp);padding:10px 14px 7px;color:var(--lg)}
+:root[data-theme="dark"] td.gh,:root:not([data-theme="light"]) td.gh{color:var(--ink)}
+tr.cut1 td{border-bottom:2px solid var(--win)}
+tr.cut2 td{border-bottom:2px dashed var(--loss)}
+.gdp{color:var(--win)}.gdn{color:var(--loss)}
+.legend{display:grid;gap:8px;margin-top:12px;padding:0 4px;font-size:13px;color:var(--muted)}
+.lg{display:flex;align-items:center;gap:10px}
+.sw{display:block;flex:none;width:24px;height:0;border-top:2px solid var(--win)}
+.sw.s2{border-top:2px dashed var(--loss)}
+footer{color:var(--muted);font-size:13px;margin-top:20px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>לוח תוצאות</h1>
+    <button class="theme" id="theme" aria-label="החלפת מצב תצוגה">◐</button>
+  </header>
+  <div class="chips" id="chips" role="group" aria-label="בחירת ליגה"></div>
+  <section class="hero">
+    <svg class="mark" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="4" aria-hidden="true"><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="5" fill="#fff"/><path d="M100 0v200M0 100h30M170 100h30"/></svg>
+    <div class="lgtitle" id="lgtitle"></div>
+    <div class="demo" id="demo"></div>
+  </section>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="results" aria-selected="true">תוצאות</button>
+    <button class="tab" role="tab" data-t="fixtures" aria-selected="false">משחקים קרובים</button>
+    <button class="tab" role="tab" data-t="table" aria-selected="false">טבלה</button>
+  </div>
+  <main id="view" role="tabpanel"></main>
+  <footer>הנתונים מתעדכנים אוטומטית מספר פעמים ביום</footer>
+</div>
+<script type="application/json" id="seed">{"bun":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"bun","name":"בונדסליגה","next":[{"a":"VFB","h":"SCF","t":"יום א׳ 20.12\n16:30"},{"a":"TSG","h":"UNI","t":"יום א׳ 20.12\n18:30"},{"a":"BMG","h":"SCH","t":"יום א׳ 20.12\n20:30"},{"a":"M05","h":"BVB","t":"יום ו׳ 8.1\n21:30"},{"a":"FCA","h":"VFB","t":"יום ש׳ 9.1\n16:30"},{"a":"SVE","h":"TSG","t":"יום ש׳ 9.1\n16:30"},{"a":"SCH","h":"SGE","t":"יום ש׳ 9.1\n16:30"},{"a":"SCF","h":"KOE","t":"יום ש׳ 9.1\n16:30"},{"a":"RBL","h":"PAD","t":"יום ש׳ 9.1\n16:30"},{"a":"BMU","h":"BMG","t":"יום ש׳ 9.1\n19:30"}],"order":3,"played":[{"a":"BVB","as":0,"d":"יום ש׳ 19.12","h":"RBL","hs":2},{"a":"SGE","as":1,"d":"יום ש׳ 19.12","h":"LEV","hs":4},{"a":"PAD","as":2,"d":"יום ש׳ 19.12","h":"FCA","hs":3},{"a":"KOE","as":2,"d":"יום ש׳ 19.12","h":"M05","hs":2},{"a":"HSV","as":1,"d":"יום ש׳ 19.12","h":"SVE","hs":1},{"a":"SVW","as":0,"d":"יום ו׳ 18.12","h":"BMU","hs":2},{"a":"LEV","as":3,"d":"יום א׳ 13.12","h":"SVW","hs":0},{"a":"BMU","as":1,"d":"יום א׳ 13.12","h":"TSG","hs":3},{"a":"SCF","as":4,"d":"יום א׳ 13.12","h":"M05","hs":1},{"a":"SGE","as":2,"d":"יום ש׳ 12.12","h":"BMG","hs":2}],"rows":[{"d":1,"l":3,"n":"לברקוזן","p":14,"pts":31,"w":10},{"d":3,"l":2,"n":"דורטמונד","p":14,"pts":30,"w":9},{"d":5,"l":1,"n":"באיירן מינכן","p":14,"pts":29,"w":8},{"d":3,"l":2,"n":"פרייבורג","p":13,"pts":27,"w":8},{"d":1,"l":5,"n":"לייפציג","p":14,"pts":25,"w":8},{"d":3,"l":5,"n":"אוגסבורג","p":14,"pts":21,"w":6},{"d":2,"l":6,"n":"אלברסברג","p":14,"pts":20,"w":6},{"d":5,"l":4,"n":"פרנקפורט","p":14,"pts":20,"w":5},{"d":4,"l":5,"n":"ורדר ברמן","p":14,"pts":19,"w":5},{"d":5,"l":5,"n":"קלן","p":14,"pts":17,"w":4},{"d":2,"l":6,"n":"שטוטגרט","p":13,"pts":17,"w":5},{"d":2,"l":7,"n":"מיינץ","p":14,"pts":17,"w":5},{"d":2,"l":7,"n":"המבורג","p":14,"pts":17,"w":5},{"d":1,"l":7,"n":"הופנהיים","p":13,"pts":16,"w":5},{"d":4,"l":7,"n":"פדרבורן","p":14,"pts":13,"w":3},{"d":4,"l":7,"n":"שאלקה","p":13,"pts":10,"w":2},{"d":4,"l":8,"n":"אוניון ברלין","p":13,"pts":7,"w":1},{"d":3,"l":9,"n":"מנשנגלדבאך","p":13,"pts":6,"w":1}],"teams":{"BMG":"מנשנגלדבאך","BMU":"באיירן מינכן","BVB":"דורטמונד","FCA":"אוגסבורג","HSV":"המבורג","KOE":"קלן","LEV":"לברקוזן","M05":"מיינץ","PAD":"פדרבורן","RBL":"לייפציג","SCF":"פרייבורג","SCH":"שאלקה","SGE":"פרנקפורט","SVE":"אלברסברג","SVW":"ורדר ברמן","TSG":"הופנהיים","UNI":"אוניון ברלין","VFB":"שטוטגרט"}},"epl":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"epl","name":"פרמייר ליג","next":[{"a":"IPS","h":"BRI","t":"יום א׳ 20.12\n16:00"},{"a":"EVE","h":"NFO","t":"יום א׳ 20.12\n16:00"},{"a":"CRY","h":"SUN","t":"יום א׳ 20.12\n16:00"},{"a":"MUN","h":"ARS","t":"יום א׳ 20.12\n18:30"},{"a":"AVL","h":"CFC","t":"יום ב׳ 21.12\n22:00"},{"a":"LEE","h":"AVL","t":"יום ש׳ 26.12\n14:30"},{"a":"SUN","h":"EVE","t":"יום ש׳ 26.12\n17:00"},{"a":"BRI","h":"FUL","t":"יום ש׳ 26.12\n17:00"},{"a":"BRE","h":"IPS","t":"יום ש׳ 26.12\n17:00"},{"a":"BOU","h":"TOT","t":"יום ש׳ 26.12\n17:00"},{"a":"LFC","h":"HUL","t":"יום ש׳ 26.12\n19:30"},{"a":"MCI","h":"NEW","t":"יום ש׳ 26.12\n22:00"}],"order":0,"played":[{"a":"TOT","as":1,"d":"יום ש׳ 19.12","h":"LFC","hs":2},{"a":"COV","as":1,"d":"יום ש׳ 19.12","h":"BOU","hs":1},{"a":"FUL","as":0,"d":"יום ש׳ 19.12","h":"LEE","hs":3},{"a":"HUL","as":1,"d":"יום ש׳ 19.12","h":"MCI","hs":2},{"a":"NEW","as":4,"d":"יום ש׳ 19.12","h":"BRE","hs":1},{"a":"TOT","as":0,"d":"יום ב׳ 14.12","h":"HUL","hs":2},{"a":"MUN","as":1,"d":"יום א׳ 13.12","h":"CRY","hs":2},{"a":"AVL","as":6,"d":"יום א׳ 13.12","h":"COV","hs":0},{"a":"BOU","as":1,"d":"יום א׳ 13.12","h":"ARS","hs":4},{"a":"EVE","as":1,"d":"יום א׳ 13.12","h":"BRI","hs":2}],"rows":[{"d":4,"l":1,"n":"ארסנל","p":15,"pts":34,"w":10},{"d":4,"l":3,"n":"מנצ׳סטר סיטי","p":16,"pts":31,"w":9},{"d":5,"l":3,"n":"ליברפול","p":16,"pts":29,"w":8},{"d":3,"l":4,"n":"ברייטון","p":15,"pts":27,"w":8},{"d":6,"l":3,"n":"לידס יונייטד","p":16,"pts":27,"w":7},{"d":7,"l":3,"n":"ברנטפורד","p":16,"pts":25,"w":6},{"d":4,"l":5,"n":"ניוקאסל יונייטד","p":16,"pts":25,"w":7},{"d":6,"l":4,"n":"האל סיטי","p":16,"pts":24,"w":6},{"d":2,"l":6,"n":"צ׳לסי","p":15,"pts":23,"w":7},{"d":5,"l":5,"n":"בורנמות׳","p":16,"pts":23,"w":6},{"d":7,"l":3,"n":"אסטון וילה","p":15,"pts":22,"w":5},{"d":5,"l":6,"n":"טוטנהאם","p":16,"pts":20,"w":5},{"d":6,"l":5,"n":"אברטון","p":15,"pts":18,"w":4},{"d":1,"l":10,"n":"קובנטרי סיטי","p":16,"pts":16,"w":5},{"d":6,"l":6,"n":"נוטינגהאם פורסט","p":15,"pts":15,"w":3},{"d":7,"l":7,"n":"פולהאם","p":16,"pts":13,"w":2},{"d":4,"l":8,"n":"סנדרלנד","p":15,"pts":13,"w":3},{"d":3,"l":9,"n":"איפסוויץ׳ טאון","p":15,"pts":12,"w":3},{"d":5,"l":8,"n":"מנצ׳סטר יונייטד","p":15,"pts":11,"w":2},{"d":2,"l":10,"n":"קריסטל פאלאס","p":15,"pts":11,"w":3}],"teams":{"ARS":"ארסנל","AVL":"אסטון וילה","BOU":"בורנמות׳","BRE":"ברנטפורד","BRI":"ברייטון","CFC":"צ׳לסי","COV":"קובנטרי סיטי","CRY":"קריסטל פאלאס","EVE":"אברטון","FUL":"פולהאם","HUL":"האל סיטי","IPS":"איפסוויץ׳ טאון","LEE":"לידס יונייטד","LFC":"ליברפול","MCI":"מנצ׳סטר סיטי","MUN":"מנצ׳סטר יונייטד","NEW":"ניוקאסל יונייטד","NFO":"נוטינגהאם פורסט","SUN":"סנדרלנד","TOT":"טוטנהאם"}},"il":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"il","name":"ליגת העל","next":[{"a":"HRG","h":"HBS","t":"יום א׳ 20.12\n20:15"},{"a":"MTA","h":"MHA","t":"יום ב׳ 21.12\n20:30"},{"a":"BJE","h":"MPT","t":"יום ש׳ 2.1\n20:00"},{"a":"HHA","h":"SAK","t":"יום ש׳ 2.1\n20:00"},{"a":"HRG","h":"MNE","t":"יום ש׳ 2.1\n20:00"},{"a":"MTA","h":"HTA","t":"יום ש׳ 2.1\n20:00"},{"a":"HPT","h":"HBS","t":"יום ש׳ 2.1\n20:00"},{"a":"IKS","h":"MHA","t":"יום ש׳ 2.1\n20:00"},{"a":"ITI","h":"HJE","t":"יום ש׳ 2.1\n20:00"}],"order":5,"played":[{"a":"BJE","as":1,"d":"יום ש׳ 19.12","h":"MNE","hs":3},{"a":"IKS","as":2,"d":"יום ש׳ 19.12","h":"ITI","hs":0},{"a":"SAK","as":2,"d":"יום ש׳ 19.12","h":"MPT","hs":2},{"a":"HHA","as":1,"d":"יום ש׳ 19.12","h":"HTA","hs":1},{"a":"HPT","as":1,"d":"יום ו׳ 18.12","h":"HJE","hs":0},{"a":"HTA","as":0,"d":"יום ב׳ 14.12","h":"BJE","hs":1},{"a":"HBS","as":3,"d":"יום ב׳ 14.12","h":"HHA","hs":1},{"a":"HJE","as":0,"d":"יום ש׳ 12.12","h":"MTA","hs":0},{"a":"MPT","as":0,"d":"יום ש׳ 12.12","h":"IKS","hs":0}],"rows":[{"d":4,"l":0,"n":"מכבי תל אביב","p":14,"pts":34,"w":10},{"d":3,"l":3,"n":"הפועל תל אביב","p":15,"pts":30,"w":9},{"d":2,"l":3,"n":"הפועל באר שבע","p":14,"pts":29,"w":9},{"d":5,"l":3,"n":"מכבי נתניה","p":15,"pts":26,"w":7},{"d":1,"l":5,"n":"מכבי חיפה","p":14,"pts":25,"w":8},{"d":4,"l":4,"n":"בית״ר ירושלים","p":15,"pts":25,"w":7},{"d":8,"l":3,"n":"בני סכנין","p":15,"pts":20,"w":4},{"d":5,"l":6,"n":"הפועל חיפה","p":15,"pts":17,"w":4},{"d":4,"l":7,"n":"מכבי פתח תקווה","p":15,"pts":16,"w":4},{"d":3,"l":9,"n":"עירוני קרית שמונה","p":15,"pts":12,"w":3},{"d":3,"l":9,"n":"הפועל פתח תקווה","p":15,"pts":12,"w":3},{"d":5,"l":8,"n":"הפועל ירושלים","p":15,"pts":11,"w":2},{"d":1,"l":10,"n":"הפועל רמת גן","p":14,"pts":10,"w":3},{"d":6,"l":6,"n":"עירוני טבריה","p":15,"pts":6,"w":3}],"teams":{"BJE":"בית״ר ירושלים","HBS":"הפועל באר שבע","HHA":"הפועל חיפה","HJE":"הפועל ירושלים","HPT":"הפועל פתח תקווה","HRG":"הפועל רמת גן","HTA":"הפועל תל אביב","IKS":"עירוני קרית שמונה","ITI":"עירוני טבריה","MHA":"מכבי חיפה","MNE":"מכבי נתניה","MPT":"מכבי פתח תקווה","MTA":"מכבי תל אביב","SAK":"בני סכנין"}},"l1":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"l1","name":"ליגה 1","next":[{"a":"OLM","h":"STB","t":"יום ש׳ 2.1\n18:00"},{"a":"AUX","h":"FCL","t":"יום ש׳ 2.1\n22:00"},{"a":"NIC","h":"ASM","t":"יום ש׳ 2.1\n22:00"},{"a":"ANG","h":"TFC","t":"יום ש׳ 2.1\n22:00"},{"a":"REN","h":"EST","t":"יום ש׳ 2.1\n22:00"},{"a":"OL","h":"MAN","t":"יום א׳ 3.1\n16:00"},{"a":"RCS","h":"LIL","t":"יום א׳ 3.1\n18:15"},{"a":"HAC","h":"PAR","t":"יום א׳ 3.1\n18:15"},{"a":"PSG","h":"RCL","t":"יום א׳ 3.1\n21:45"},{"a":"LIL","h":"OLM","t":"יום ו׳ 15.1\n21:45"}],"order":4,"played":[{"a":"OLM","as":2,"d":"יום א׳ 13.12","h":"OL","hs":1},{"a":"ASM","as":2,"d":"יום א׳ 13.12","h":"REN","hs":4},{"a":"LIL","as":0,"d":"יום א׳ 13.12","h":"FCL","hs":2},{"a":"RCS","as":0,"d":"יום ש׳ 12.12","h":"ANG","hs":1},{"a":"EST","as":1,"d":"יום ש׳ 12.12","h":"STB","hs":0},{"a":"MAN","as":0,"d":"יום ש׳ 12.12","h":"HAC","hs":2},{"a":"RCL","as":2,"d":"יום ש׳ 12.12","h":"NIC","hs":1},{"a":"PAR","as":0,"d":"יום ש׳ 12.12","h":"PSG","hs":2},{"a":"TFC","as":1,"d":"יום ו׳ 11.12","h":"AUX","hs":1},{"a":"NIC","as":0,"d":"יום א׳ 6.12","h":"OLM","hs":1}],"rows":[{"d":2,"l":1,"n":"פריז סן ז׳רמן","p":14,"pts":35,"w":11},{"d":0,"l":5,"n":"מרסיי","p":14,"pts":26,"w":9},{"d":3,"l":4,"n":"פריז FC","p":14,"pts":24,"w":7},{"d":2,"l":5,"n":"ליון","p":14,"pts":23,"w":7},{"d":5,"l":3,"n":"מונקו","p":14,"pts":23,"w":6},{"d":2,"l":5,"n":"רן","p":14,"pts":23,"w":7},{"d":4,"l":4,"n":"ליל","p":14,"pts":22,"w":6},{"d":4,"l":4,"n":"לוריאן","p":14,"pts":22,"w":6},{"d":3,"l":5,"n":"ברסט","p":14,"pts":21,"w":6},{"d":2,"l":6,"n":"לאנס","p":14,"pts":20,"w":6},{"d":2,"l":6,"n":"ניס","p":14,"pts":20,"w":6},{"d":6,"l":4,"n":"טולוז","p":14,"pts":18,"w":4},{"d":6,"l":5,"n":"לה מאן","p":14,"pts":15,"w":3},{"d":2,"l":8,"n":"טרואה","p":14,"pts":14,"w":4},{"d":1,"l":9,"n":"שטרסבורג","p":14,"pts":13,"w":4},{"d":4,"l":7,"n":"אוקסר","p":14,"pts":13,"w":3},{"d":2,"l":9,"n":"אנז׳ה","p":14,"pts":11,"w":3},{"d":2,"l":10,"n":"לה אבר","p":14,"pts":8,"w":2}],"teams":{"ANG":"אנז׳ה","ASM":"מונקו","AUX":"אוקסר","EST":"טרואה","FCL":"לוריאן","HAC":"לה אבר","LIL":"ליל","MAN":"לה מאן","NIC":"ניס","OL":"ליון","OLM":"מרסיי","PAR":"פריז FC","PSG":"פריז סן ז׳רמן","RCL":"לאנס","RCS":"שטרסבורג","REN":"רן","STB":"ברסט","TFC":"טולוז"}},"liga":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"liga","name":"לה ליגה","next":[{"a":"MCF","h":"RVC","t":"יום א׳ 20.12\n15:00"},{"a":"ATM","h":"RCC","t":"יום א׳ 20.12\n17:15"},{"a":"ELC","h":"ALA","t":"יום א׳ 20.12\n19:30"},{"a":"LEV","h":"GET","t":"יום א׳ 20.12\n19:30"},{"a":"RMA","h":"DEP","t":"יום א׳ 20.12\n22:00"},{"a":"BET","h":"ATH","t":"יום ב׳ 21.12\n22:00"},{"a":"ATM","h":"RVC","t":"יום ש׳ 2.1\n15:00"},{"a":"VCF","h":"LEV","t":"יום ש׳ 2.1\n17:15"},{"a":"OSA","h":"RSO","t":"יום ש׳ 2.1\n19:30"},{"a":"BAR","h":"ESP","t":"יום ש׳ 2.1\n22:00"}],"order":1,"played":[{"a":"RSO","as":0,"d":"יום ש׳ 19.12","h":"BAR","hs":3},{"a":"VIL","as":3,"d":"יום ש׳ 19.12","h":"OSA","hs":1},{"a":"ESP","as":2,"d":"יום ש׳ 19.12","h":"VCF","hs":0},{"a":"RAC","as":0,"d":"יום ש׳ 19.12","h":"SEV","hs":4},{"a":"RCC","as":1,"d":"יום ב׳ 14.12","h":"ESP","hs":1},{"a":"OSA","as":0,"d":"יום א׳ 13.12","h":"RMA","hs":5},{"a":"GET","as":0,"d":"יום א׳ 13.12","h":"RSO","hs":2},{"a":"ATH","as":1,"d":"יום א׳ 13.12","h":"DEP","hs":1},{"a":"VCF","as":2,"d":"יום א׳ 13.12","h":"ATM","hs":2},{"a":"RAC","as":1,"d":"יום ש׳ 12.12","h":"BET","hs":1}],"rows":[{"d":0,"l":1,"n":"ברצלונה","p":18,"pts":51,"w":17},{"d":1,"l":3,"n":"ריאל מדריד","p":17,"pts":40,"w":13},{"d":2,"l":4,"n":"אתלטיקו מדריד","p":17,"pts":35,"w":11},{"d":4,"l":3,"n":"ריאל בטיס","p":16,"pts":31,"w":9},{"d":5,"l":4,"n":"סביליה","p":17,"pts":29,"w":8},{"d":3,"l":6,"n":"ויאריאל","p":17,"pts":27,"w":8},{"d":1,"l":9,"n":"ריאל סוסיאדד","p":18,"pts":25,"w":8},{"d":6,"l":4,"n":"אתלטיק בילבאו","p":16,"pts":24,"w":6},{"d":6,"l":6,"n":"אספניול","p":17,"pts":21,"w":5},{"d":6,"l":5,"n":"אלאבס","p":16,"pts":21,"w":5},{"d":3,"l":8,"n":"ראסינג סנטנדר","p":17,"pts":21,"w":6},{"d":7,"l":5,"n":"דפורטיבו","p":16,"pts":19,"w":4},{"d":4,"l":8,"n":"אוסאסונה","p":17,"pts":19,"w":5},{"d":3,"l":8,"n":"ראיו וייקאנו","p":16,"pts":18,"w":5},{"d":5,"l":8,"n":"ולנסיה","p":17,"pts":17,"w":4},{"d":8,"l":6,"n":"סלטה ויגו","p":16,"pts":14,"w":2},{"d":7,"l":7,"n":"לבאנטה","p":16,"pts":13,"w":2},{"d":4,"l":9,"n":"חטאפה","p":16,"pts":13,"w":3},{"d":6,"l":8,"n":"אלצ׳ה","p":16,"pts":12,"w":2},{"d":5,"l":11,"n":"מלאגה","p":16,"pts":5,"w":0}],"teams":{"ALA":"אלאבס","ATH":"אתלטיק בילבאו","ATM":"אתלטיקו מדריד","BAR":"ברצלונה","BET":"ריאל בטיס","DEP":"דפורטיבו","ELC":"אלצ׳ה","ESP":"אספניול","GET":"חטאפה","LEV":"לבאנטה","MCF":"מלאגה","OSA":"אוסאסונה","RAC":"ראסינג סנטנדר","RCC":"סלטה ויגו","RMA":"ריאל מדריד","RSO":"ריאל סוסיאדד","RVC":"ראיו וייקאנו","SEV":"סביליה","VCF":"ולנסיה","VIL":"ויאריאל"}},"nba":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"nba","name":"NBA","next":[{"a":"WAS","h":"BKN","t":"יום א׳ 20.12\n22:00"},{"a":"HOU","h":"TOR","t":"יום א׳ 20.12\n22:30"},{"a":"PHX","h":"MEM","t":"יום א׳ 20.12\n23:00"},{"a":"UTA","h":"CLE","t":"יום ב׳ 21.12\n01:00"},{"a":"SAC","h":"MIA","t":"יום ב׳ 21.12\n01:00"},{"a":"OKC","h":"ATL","t":"יום ב׳ 21.12\n02:00"},{"a":"SAS","h":"NOP","t":"יום ב׳ 21.12\n02:00"},{"a":"GSW","h":"MIL","t":"יום ב׳ 21.12\n03:00"},{"a":"DET","h":"BOS","t":"יום ב׳ 21.12\n03:00"},{"a":"IND","h":"LAC","t":"יום ב׳ 21.12\n05:00"},{"a":"PHI","h":"CHA","t":"יום ג׳ 22.12\n02:00"},{"a":"SAC","h":"ORL","t":"יום ג׳ 22.12\n02:00"},{"a":"NYK","h":"CLE","t":"יום ג׳ 22.12\n02:00"},{"a":"CHI","h":"MIA","t":"יום ג׳ 22.12\n02:30"},{"a":"POR","h":"BKN","t":"יום ג׳ 22.12\n02:30"},{"a":"PHX","h":"MIN","t":"יום ג׳ 22.12\n03:00"},{"a":"MEM","h":"NOP","t":"יום ג׳ 22.12\n03:00"},{"a":"MIL","h":"SAS","t":"יום ג׳ 22.12\n03:00"},{"a":"IND","h":"LAL","t":"יום ג׳ 22.12\n05:00"},{"a":"DEN","h":"LAC","t":"יום ג׳ 22.12\n05:30"}],"order":7,"played":[{"a":"LAL","as":114,"d":"יום א׳ 20.12","h":"DEN","hs":106},{"a":"CHI","as":107,"d":"יום א׳ 20.12","h":"DAL","hs":128},{"a":"ORL","as":91,"d":"יום א׳ 20.12","h":"ATL","hs":99},{"a":"POR","as":119,"d":"יום א׳ 20.12","h":"CHA","hs":108},{"a":"SAC","as":123,"d":"יום ש׳ 19.12","h":"NOP","hs":112},{"a":"LAL","as":131,"d":"יום ש׳ 19.12","h":"MIN","hs":116},{"a":"HOU","as":131,"d":"יום ש׳ 19.12","h":"MEM","hs":104},{"a":"LAC","as":106,"d":"יום ש׳ 19.12","h":"MIA","hs":117},{"a":"PHX","as":119,"d":"יום ש׳ 19.12","h":"MIL","hs":113},{"a":"CHI","as":111,"d":"יום ש׳ 19.12","h":"SAS","hs":107},{"a":"ORL","as":101,"d":"יום ש׳ 19.12","h":"BKN","hs":97},{"a":"UTA","as":129,"d":"יום ש׳ 19.12","h":"BOS","hs":144}],"rows":[{"c":"מערב","d":0,"l":6,"n":"סן אנטוניו ספרס","p":29,"pts":0,"rk":1,"w":23},{"c":"מערב","d":0,"l":6,"n":"לוס אנג׳לס לייקרס","p":28,"pts":0,"rk":2,"w":22},{"c":"מערב","d":0,"l":7,"n":"יוסטון רוקטס","p":28,"pts":0,"rk":3,"w":21},{"c":"מערב","d":0,"l":9,"n":"מינסוטה טימברוולבס","p":29,"pts":0,"rk":4,"w":20},{"c":"מערב","d":0,"l":10,"n":"ממפיס גריזליס","p":29,"pts":0,"rk":5,"w":19},{"c":"מערב","d":0,"l":11,"n":"פורטלנד","p":28,"pts":0,"rk":6,"w":17},{"c":"מערב","d":0,"l":11,"n":"דאלאס מאבריקס","p":27,"pts":0,"rk":7,"w":16},{"c":"מערב","d":0,"l":12,"n":"דנבר נאגטס","p":26,"pts":0,"rk":8,"w":14},{"c":"מערב","d":0,"l":13,"n":"אוקלהומה סיטי","p":27,"pts":0,"rk":9,"w":14},{"c":"מערב","d":0,"l":13,"n":"גולדן סטייט","p":27,"pts":0,"rk":10,"w":14},{"c":"מערב","d":0,"l":14,"n":"פיניקס סאנס","p":27,"pts":0,"rk":11,"w":13},{"c":"מערב","d":0,"l":21,"n":"ניו אורלינס פליקנס","p":29,"pts":0,"rk":12,"w":8},{"c":"מערב","d":0,"l":22,"n":"יוטה ג׳אז","p":29,"pts":0,"rk":13,"w":7},{"c":"מערב","d":0,"l":21,"n":"קליפרס","p":26,"pts":0,"rk":14,"w":5},{"c":"מערב","d":0,"l":22,"n":"סקרמנטו קינגס","p":26,"pts":0,"rk":15,"w":4},{"c":"מזרח","d":0,"l":8,"n":"בוסטון סלטיקס","p":28,"pts":0,"rk":1,"w":20},{"c":"מזרח","d":0,"l":9,"n":"פילדלפיה 76","p":28,"pts":0,"rk":2,"w":19},{"c":"מזרח","d":0,"l":9,"n":"מיאמי היט","p":27,"pts":0,"rk":3,"w":18},{"c":"מזרח","d":0,"l":10,"n":"אטלנטה הוקס","p":27,"pts":0,"rk":4,"w":17},{"c":"מזרח","d":0,"l":11,"n":"דטרויט פיסטונס","p":27,"pts":0,"rk":5,"w":16},{"c":"מזרח","d":0,"l":13,"n":"ניו יורק ניקס","p":28,"pts":0,"rk":6,"w":15},{"c":"מזרח","d":0,"l":13,"n":"אורלנדו מג׳יק","p":27,"pts":0,"rk":7,"w":14},{"c":"מזרח","d":0,"l":16,"n":"שיקגו בולס","p":28,"pts":0,"rk":8,"w":12},{"c":"מזרח","d":0,"l":16,"n":"טורונטו רפטורס","p":27,"pts":0,"rk":9,"w":11},{"c":"מזרח","d":0,"l":16,"n":"אינדיאנה פייסרס","p":27,"pts":0,"rk":10,"w":11},{"c":"מזרח","d":0,"l":17,"n":"קליבלנד קאבלירס","p":28,"pts":0,"rk":11,"w":11},{"c":"מזרח","d":0,"l":18,"n":"וושינגטון ויזרדס","p":28,"pts":0,"rk":12,"w":10},{"c":"מזרח","d":0,"l":18,"n":"ברוקלין נטס","p":27,"pts":0,"rk":13,"w":9},{"c":"מזרח","d":0,"l":18,"n":"שארלוט הורנטס","p":27,"pts":0,"rk":14,"w":9},{"c":"מזרח","d":0,"l":24,"n":"מילווקי באקס","p":29,"pts":0,"rk":15,"w":5}],"teams":{"ATL":"אטלנטה הוקס","BKN":"ברוקלין נטס","BOS":"בוסטון סלטיקס","CHA":"שארלוט הורנטס","CHI":"שיקגו בולס","CLE":"קליבלנד קאבלירס","DAL":"דאלאס מאבריקס","DEN":"דנבר נאגטס","DET":"דטרויט פיסטונס","GSW":"גולדן סטייט","HOU":"יוסטון רוקטס","IND":"אינדיאנה פייסרס","LAC":"קליפרס","LAL":"לוס אנג׳לס לייקרס","MEM":"ממפיס גריזליס","MIA":"מיאמי היט","MIL":"מילווקי באקס","MIN":"מינסוטה טימברוולבס","NOP":"ניו אורלינס פליקנס","NYK":"ניו יורק ניקס","OKC":"אוקלהומה סיטי","ORL":"אורלנדו מג׳יק","PHI":"פילדלפיה 76","PHX":"פיניקס סאנס","POR":"פורטלנד","SAC":"סקרמנטו קינגס","SAS":"סן אנטוניו ספרס","TOR":"טורונטו רפטורס","UTA":"יוטה ג׳אז","WAS":"וושינגטון ויזרדס"}},"seria":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"seria","name":"סרייה A","next":[{"a":"BFC","h":"FIO","t":"יום א׳ 20.12\n13:30"},{"a":"CAG","h":"TOR","t":"יום א׳ 20.12\n16:00"},{"a":"MON","h":"VEN","t":"יום א׳ 20.12\n16:00"},{"a":"UDI","h":"GEN","t":"יום א׳ 20.12\n19:00"},{"a":"NAP","h":"ATA","t":"יום א׳ 20.12\n21:45"},{"a":"GEN","h":"CAG","t":"יום ש׳ 2.1\n13:30"},{"a":"LAZ","h":"FIO","t":"יום ש׳ 2.1\n16:00"},{"a":"VEN","h":"TOR","t":"יום ש׳ 2.1\n16:00"},{"a":"FRO","h":"ROM","t":"יום ש׳ 2.1\n19:00"},{"a":"ACM","h":"MON","t":"יום ש׳ 2.1\n21:45"}],"order":2,"played":[{"a":"JUV","as":3,"d":"יום ש׳ 19.12","h":"ROM","hs":0},{"a":"COM","as":1,"d":"יום ש׳ 19.12","h":"ACM","hs":1},{"a":"PAR","as":1,"d":"יום ש׳ 19.12","h":"SAS","hs":4},{"a":"INT","as":5,"d":"יום ו׳ 18.12","h":"LEC","hs":1},{"a":"LAZ","as":6,"d":"יום ו׳ 18.12","h":"FRO","hs":2},{"a":"MON","as":2,"d":"יום ב׳ 14.12","h":"JUV","hs":1},{"a":"GEN","as":0,"d":"יום ב׳ 14.12","h":"ATA","hs":3},{"a":"ACM","as":1,"d":"יום א׳ 13.12","h":"NAP","hs":1},{"a":"FIO","as":0,"d":"יום א׳ 13.12","h":"PAR","hs":1},{"a":"TOR","as":3,"d":"יום א׳ 13.12","h":"INT","hs":3}],"rows":[{"d":3,"l":0,"n":"לאציו","p":16,"pts":42,"w":13},{"d":4,"l":1,"n":"אינטר","p":16,"pts":37,"w":11},{"d":5,"l":1,"n":"מילאן","p":16,"pts":35,"w":10},{"d":3,"l":3,"n":"רומא","p":16,"pts":33,"w":10},{"d":3,"l":3,"n":"קומו","p":16,"pts":33,"w":10},{"d":3,"l":5,"n":"יובנטוס","p":16,"pts":27,"w":8},{"d":3,"l":5,"n":"פרוזינונה","p":16,"pts":27,"w":8},{"d":4,"l":5,"n":"בולוניה","p":15,"pts":22,"w":6},{"d":4,"l":5,"n":"אטאלנטה","p":15,"pts":22,"w":6},{"d":5,"l":5,"n":"נאפולי","p":15,"pts":20,"w":5},{"d":2,"l":8,"n":"ג׳נואה","p":15,"pts":17,"w":5},{"d":2,"l":8,"n":"קליארי","p":15,"pts":17,"w":5},{"d":4,"l":7,"n":"טורינו","p":15,"pts":16,"w":4},{"d":1,"l":9,"n":"מונצה","p":15,"pts":16,"w":5},{"d":3,"l":9,"n":"ססואולו","p":16,"pts":15,"w":4},{"d":1,"l":11,"n":"לצ׳ה","p":16,"pts":13,"w":4},{"d":3,"l":9,"n":"פיורנטינה","p":15,"pts":12,"w":3},{"d":2,"l":10,"n":"ונציה","p":15,"pts":11,"w":3},{"d":2,"l":11,"n":"פארמה","p":16,"pts":11,"w":3},{"d":3,"l":10,"n":"אודינזה","p":15,"pts":9,"w":2}],"teams":{"ACM":"מילאן","ATA":"אטאלנטה","BFC":"בולוניה","CAG":"קליארי","COM":"קומו","FIO":"פיורנטינה","FRO":"פרוזינונה","GEN":"ג׳נואה","INT":"אינטר","JUV":"יובנטוס","LAZ":"לאציו","LEC":"לצ׳ה","MON":"מונצה","NAP":"נאפולי","PAR":"פארמה","ROM":"רומא","SAS":"ססואולו","TOR":"טורינו","UDI":"אודינזה","VEN":"ונציה"}},"ucl":{"asof":"נכון ל-20.12.2026, כ-10:50 שעון ישראל","id":"ucl","name":"ליגת האלופות","next":[{"a":"ATM","h":"BOG","t":"יום ג׳ 19.1\n19:45"},{"a":"FEY","h":"GAL","t":"יום ג׳ 19.1\n19:45"},{"a":"ROM","h":"AEK","t":"יום ג׳ 19.1\n22:00"},{"a":"BVB","h":"AVL","t":"יום ג׳ 19.1\n22:00"},{"a":"LFC","h":"INT","t":"יום ג׳ 19.1\n22:00"},{"a":"SLA","h":"FCP","t":"יום ג׳ 19.1\n22:00"},{"a":"SLO","h":"LIL","t":"יום ג׳ 19.1\n22:00"},{"a":"ASK","h":"RMA","t":"יום ג׳ 19.1\n22:00"},{"a":"BRU","h":"VFB","t":"יום ג׳ 19.1\n22:00"},{"a":"VIL","h":"FEN","t":"יום ד׳ 20.1\n19:45"},{"a":"NAP","h":"SBH","t":"יום ד׳ 20.1\n19:45"},{"a":"PSG","h":"COM","t":"יום ד׳ 20.1\n22:00"},{"a":"BMU","h":"MUN","t":"יום ד׳ 20.1\n22:00"},{"a":"SHA","h":"RBL","t":"יום ד׳ 20.1\n22:00"},{"a":"MCI","h":"RCL","t":"יום ד׳ 20.1\n22:00"},{"a":"ARS","h":"BET","t":"יום ד׳ 20.1\n22:00"},{"a":"BAR","h":"SPO","t":"יום ד׳ 20.1\n22:00"},{"a":"PSV","h":"VIK","t":"יום ד׳ 20.1\n22:00"}],"order":6,"played":[{"a":"RMA","as":4,"d":"יום ד׳ 9.12","h":"ARS","hs":2},{"a":"INT","as":1,"d":"יום ד׳ 9.12","h":"BVB","hs":2},{"a":"FEN","as":2,"d":"יום ד׳ 9.12","h":"ASK","hs":2},{"a":"FCP","as":2,"d":"יום ד׳ 9.12","h":"LFC","hs":1},{"a":"ATM","as":1,"d":"יום ד׳ 9.12","h":"PSV","hs":1},{"a":"BOG","as":0,"d":"יום ד׳ 9.12","h":"RCL","hs":4},{"a":"LIL","as":1,"d":"יום ד׳ 9.12","h":"VFB","hs":0},{"a":"COM","as":0,"d":"יום ד׳ 9.12","h":"BET","hs":0},{"a":"SHA","as":3,"d":"יום ד׳ 9.12","h":"SLO","hs":0},{"a":"GAL","as":3,"d":"יום ג׳ 8.12","h":"AEK","hs":3},{"a":"SPO","as":0,"d":"יום ג׳ 8.12","h":"ROM","hs":0},{"a":"PSG","as":1,"d":"יום ג׳ 8.12","h":"AVL","hs":1},{"a":"MCI","as":1,"d":"יום ג׳ 8.12","h":"BAR","hs":2},{"a":"SLA","as":5,"d":"יום ג׳ 8.12","h":"BMU","hs":3},{"a":"RBL","as":1,"d":"יום ג׳ 8.12","h":"MUN","hs":1},{"a":"BRU","as":1,"d":"יום ג׳ 8.12","h":"NAP","hs":2},{"a":"FEY","as":2,"d":"יום ג׳ 8.12","h":"VIK","hs":3},{"a":"SBH","as":2,"d":"יום ג׳ 8.12","h":"VIL","hs":4}],"rows":[{"d":0,"l":0,"n":"ריאל מדריד","p":6,"pts":18,"w":6},{"d":0,"l":1,"n":"ברצלונה","p":6,"pts":15,"w":5},{"d":2,"l":0,"n":"פריז סן ז׳רמן","p":6,"pts":14,"w":4},{"d":1,"l":1,"n":"קומו","p":6,"pts":13,"w":4},{"d":1,"l":1,"n":"ריאל בטיס","p":6,"pts":13,"w":4},{"d":1,"l":1,"n":"דורטמונד","p":6,"pts":13,"w":4},{"d":0,"l":2,"n":"ליברפול","p":6,"pts":12,"w":4},{"d":2,"l":1,"n":"ספורטינג ליסבון","p":6,"pts":11,"w":3},{"d":2,"l":1,"n":"ארסנל","p":6,"pts":11,"w":3},{"d":1,"l":2,"n":"אסטון וילה","p":6,"pts":10,"w":3},{"d":1,"l":2,"n":"מנצ׳סטר סיטי","p":6,"pts":10,"w":3},{"d":1,"l":2,"n":"גלאטסראי","p":6,"pts":10,"w":3},{"d":0,"l":3,"n":"אינטר","p":6,"pts":9,"w":3},{"d":0,"l":3,"n":"פורטו","p":6,"pts":9,"w":3},{"d":0,"l":3,"n":"קלאב ברוז׳","p":6,"pts":9,"w":3},{"d":0,"l":3,"n":"ויאריאל","p":6,"pts":9,"w":3},{"d":3,"l":1,"n":"פנרבחצ׳ה","p":6,"pts":9,"w":2},{"d":2,"l":2,"n":"באיירן מינכן","p":6,"pts":8,"w":2},{"d":2,"l":2,"n":"אתלטיקו מדריד","p":6,"pts":8,"w":2},{"d":2,"l":2,"n":"מנצ׳סטר יונייטד","p":6,"pts":8,"w":2},{"d":1,"l":3,"n":"שחטר דונייצק","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"לאסק לינץ","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"שטוטגרט","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"וייקינג","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"נאפולי","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"לייפציג","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"ליל","p":6,"pts":7,"w":2},{"d":1,"l":3,"n":"בודו/גלימט","p":6,"pts":7,"w":2},{"d":3,"l":2,"n":"רומא","p":6,"pts":6,"w":1},{"d":0,"l":4,"n":"לאנס","p":6,"pts":6,"w":2},{"d":2,"l":3,"n":"איינדהובן","p":6,"pts":5,"w":1},{"d":1,"l":4,"n":"סלביה פראג","p":6,"pts":4,"w":1},{"d":1,"l":4,"n":"איי אי קיי אתונה","p":6,"pts":4,"w":1},{"d":0,"l":5,"n":"פיינורד","p":6,"pts":3,"w":1},{"d":0,"l":5,"n":"סבאח","p":6,"pts":3,"w":1},{"d":0,"l":6,"n":"סלובן ברטיסלבה","p":6,"pts":0,"w":0}],"teams":{"AEK":"איי אי קיי אתונה","ARS":"ארסנל","ASK":"לאסק לינץ","ATM":"אתלטיקו מדריד","AVL":"אסטון וילה","BAR":"ברצלונה","BET":"ריאל בטיס","BMU":"באיירן מינכן","BOG":"בודו/גלימט","BRU":"קלאב ברוז׳","BVB":"דורטמונד","COM":"קומו","FCP":"פורטו","FEN":"פנרבחצ׳ה","FEY":"פיינורד","GAL":"גלאטסראי","INT":"אינטר","LFC":"ליברפול","LIL":"ליל","MCI":"מנצ׳סטר סיטי","MUN":"מנצ׳סטר יונייטד","NAP":"נאפולי","PSG":"פריז סן ז׳רמן","PSV":"איינדהובן","RBL":"לייפציג","RCL":"לאנס","RMA":"ריאל מדריד","ROM":"רומא","SBH":"סבאח","SHA":"שחטר דונייצק","SLA":"סלביה פראג","SLO":"סלובן ברטיסלבה","SPO":"ספורטינג ליסבון","VFB":"שטוטגרט","VIK":"וייקינג","VIL":"ויאריאל"}}}</script>
+<script>
+// ---- נתוני דוגמה: קבוצות לכל ליגה ----
+var LEAGUES=[
+ {id:'epl',name:'פרמייר ליג',type:'f',teams:['ארסנל','מנצ׳סטר סיטי','ליברפול','צ׳לסי','טוטנהאם','מנצ׳סטר יונייטד']},
+ {id:'liga',name:'לה ליגה',type:'f',teams:['ריאל מדריד','ברצלונה','אתלטיקו מדריד','סביליה','ולנסיה','ויאריאל']},
+ {id:'seria',name:'סרייה A',type:'f',teams:['אינטר','מילאן','יובנטוס','נאפולי','רומא','אטאלנטה']},
+ {id:'bun',name:'בונדסליגה',type:'f',teams:['באיירן מינכן','דורטמונד','לייפציג','לברקוזן','שטוטגרט','פרנקפורט']},
+ {id:'l1',name:'ליגה 1',type:'f',teams:['פריז סן ז׳רמן','מרסיי','מונקו','ליון','ליל','ניס']},
+ {id:'il',name:'ליגת העל',type:'f',teams:['מכבי תל אביב','הפועל באר שבע','מכבי חיפה','בית״ר ירושלים','הפועל תל אביב','מכבי נתניה']},
+ {id:'nba',name:'NBA',type:'b',teams:['לוס אנג׳לס לייקרס','בוסטון סלטיקס','גולדן סטייט','דנבר נאגטס','מילווקי באקס','ניו יורק ניקס']}
+];
+var F={eng:'\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}',es:'\u{1F1EA}\u{1F1F8}',it:'\u{1F1EE}\u{1F1F9}',de:'\u{1F1E9}\u{1F1EA}',fr:'\u{1F1EB}\u{1F1F7}',il:'\u{1F1EE}\u{1F1F1}',us:'\u{1F1FA}\u{1F1F8}',eu:'\u{1F1EA}\u{1F1FA}'};
+var FLAG={epl:F.eng,liga:F.es,seria:F.it,bun:F.de,l1:F.fr,il:F.il,ucl:F.eu,nba:F.us};
+LEAGUES.splice(6,0,{id:'ucl',name:'ליגת האלופות',type:'f',teams:['ריאל מדריד','מנצ׳סטר סיטי','באיירן מינכן','אינטר','פריז סן ז׳רמן','ברצלונה']});
+LEAGUES.forEach(function(L){L.flag=FLAG[L.id]});
+var DAYS=['יום ו׳ 21:00','שבת 18:30','שבת 21:45','יום א׳ 20:00','יום ב׳ 22:00','יום ג׳ 20:45'];
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function build(L,i){
+  var r=rng(i*977+13),T=L.teams,all=[];
+  for(var a=0;a<T.length;a++)for(var b=a+1;b<T.length;b++)all.push(r()<.5?[a,b]:[b,a]);
+  for(var k=all.length-1;k>0;k--){var j=Math.floor(r()*(k+1)),x=all[k];all[k]=all[j];all[j]=x}
+  var played=all.slice(0,11).map(function(m){
+    if(L.type==='b')return{h:m[0],a:m[1],hs:98+Math.floor(r()*28),as:96+Math.floor(r()*28)};
+    return{h:m[0],a:m[1],hs:Math.floor(r()*4),as:Math.floor(r()*3)};
+  });
+  if(L.type==='b')played.forEach(function(m){if(m.hs===m.as)m.hs+=2});
+  var next=all.slice(11).map(function(m,n){return{h:m[0],a:m[1],t:DAYS[n%DAYS.length]}});
+  var rows=T.map(function(n,idx){return{n:n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}});
+  played.forEach(function(m){
+    var H=rows[m.h],A=rows[m.a];H.p++;A.p++;H.gf+=m.hs;H.ga+=m.as;A.gf+=m.as;A.ga+=m.hs;
+    if(m.hs>m.as){H.w++;A.l++;H.pts+=3}else if(m.hs<m.as){A.w++;H.l++;A.pts+=3}else{H.d++;A.d++;H.pts++;A.pts++}
+  });
+  rows.sort(function(x,y){return L.type==='b'?(y.w-x.w)||((y.gf-y.ga)-(x.gf-x.ga)):(y.pts-x.pts)||((y.gf-y.ga)-(x.gf-x.ga))||(y.gf-x.gf)});
+  return{played:played.reverse(),next:next,rows:rows};
+}
+LEAGUES.forEach(function(L,i){L.data=build(L,i)});
+
+// ---- סמלי קבוצות (תגים בצבעי הקבוצה, לא סמלים רשמיים) ----
+var BADGE={'ארסנל':['ARS','#DB0007'],'מנצ׳סטר סיטי':['MCI','#6CABDD'],'ליברפול':['LIV','#C8102E'],'צ׳לסי':['CHE','#034694'],'טוטנהאם':['TOT','#132257'],'מנצ׳סטר יונייטד':['MUN','#DA291C'],
+'ריאל מדריד':['RMA','#E8E8EE'],'ברצלונה':['BAR','#A50044'],'אתלטיקו מדריד':['ATM','#CB3524'],'סביליה':['SEV','#D4001F'],'ולנסיה':['VAL','#F58220'],'ויאריאל':['VIL','#FFE667'],
+'אינטר':['INT','#0068A8'],'מילאן':['MIL','#FB090B'],'יובנטוס':['JUV','#1A1A1A'],'נאפולי':['NAP','#12A0D7'],'רומא':['ROM','#8E1F2F'],'אטאלנטה':['ATA','#1E71B8'],
+'באיירן מינכן':['BAY','#DC052D'],'דורטמונד':['BVB','#FDE100'],'לייפציג':['RBL','#DD0741'],'לברקוזן':['B04','#E32221'],'שטוטגרט':['VFB','#E32219'],'פרנקפורט':['SGE','#E1000F'],
+'פריז סן ז׳רמן':['PSG','#004170'],'מרסיי':['OM','#2FAEE0'],'מונקו':['ASM','#E51B24'],'ליון':['OL','#1D3C85'],'ליל':['LIL','#E01E13'],'ניס':['NIC','#D00000'],
+'מכבי תל אביב':['MTA','#FFD500'],'הפועל באר שבע':['HBS','#D8132D'],'מכבי חיפה':['MHA','#0A7D3B'],'בית״ר ירושלים':['BJE','#FFD200'],'הפועל תל אביב':['HTA','#A8141E'],'מכבי נתניה':['MNE','#F5C400'],
+'לוס אנג׳לס לייקרס':['LAL','#552583'],'בוסטון סלטיקס':['BOS','#007A33'],'גולדן סטייט':['GSW','#1D428A'],'דנבר נאגטס':['DEN','#0E2240'],'מילווקי באקס':['MIL','#00471B'],'ניו יורק ניקס':['NYK','#006BB6']};
+function lum(h){var n=parseInt(h.slice(1),16);return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255}
+function crest(n){var b=BADGE[n]||['?','#888888'],fg=lum(b[1])>.6?'#14213D':'#FFFFFF';
+  return '<svg class="crest" viewBox="0 0 32 36" aria-hidden="true"><path d="M3 3h26v16c0 8-6 12.5-13 15C9 31.500 3 27 3 19z" fill="'+b[1]+'" stroke="rgba(0,0,0,.25)" stroke-width="1"/><text x="16" y="21" text-anchor="middle" font-size="'+(b[0].length>2?9.5:12)+'" font-weight="900" font-family="Heebo,Arial,sans-serif" fill="'+fg+'">'+b[0]+'</text></svg>'}
+function tm(n,c,away){var nm='<span class="tn">'+esc(n)+'</span>';return '<div class="team'+(away?' away':'')+c+'">'+(away?nm+crest(n):crest(n)+nm)+'</div>'}
+
+// ---- נתונים אמיתיים: פרמייר ליג ----
+var EPLN={ARS:'ארסנל',BOU:'בורנמות׳',BRI:'ברייטון',BRE:'ברנטפורד',CFC:'צ׳לסי',COV:'קובנטרי סיטי',CRY:'קריסטל פאלאס',EVE:'אברטון',FUL:'פולהאם',HUL:'האל סיטי',IPS:'איפסוויץ׳ טאון',LEE:'לידס יונייטד',LFC:'ליברפול',MCI:'מנצ׳סטר סיטי',MUN:'מנצ׳סטר יונייטד',NEW:'ניוקאסל יונייטד',NFO:'נוטינגהאם פורסט',SUN:'סנדרלנד',TOT:'טוטנהאם',AVL:'אסטון וילה'};
+[['בורנמות׳','BOU','#C4161C'],['ברייטון','BRI','#0057B8'],['ברנטפורד','BRE','#E30613'],['קובנטרי סיטי','COV','#59CBE8'],['קריסטל פאלאס','CRY','#1B458F'],['אברטון','EVE','#003399'],['פולהאם','FUL','#1A1A1A'],['האל סיטי','HUL','#F5A12D'],['איפסוויץ׳ טאון','IPS','#3A64A3'],['לידס יונייטד','LEE','#F2F2F2'],['ניוקאסל יונייטד','NEW','#241F20'],['נוטינגהאם פורסט','NFO','#DD0000'],['סנדרלנד','SUN','#EB172B'],['אסטון וילה','AVL','#670E36']].forEach(function(x){BADGE[x[0]]=[x[1],x[2]]});
+(function(){
+  var S19='יום ש׳ 19.12',S14='יום ב׳ 14.12',S13='יום א׳ 13.12';
+  var P=[['MCI','HUL',2,1,S19],['LEE','FUL',3,0,S19],['BOU','COV',1,1,S19],['BRE','NEW',1,4,S19],['HUL','TOT',2,0,S14],['CRY','MUN',2,1,S13],['COV','AVL',0,6,S13],['ARS','BOU',4,1,S13],['BRI','EVE',2,1,S13],['SUN','NFO',2,2,S13]];
+  var N=[['LFC','TOT','היום 19.12\n19:30'],['BRI','IPS','יום א׳ 20.12\n16:00'],['NFO','EVE','יום א׳ 20.12\n16:00'],['SUN','CRY','יום א׳ 20.12\n16:00'],['ARS','MUN','יום א׳ 20.12\n18:30'],['CFC','AVL','יום ב׳ 21.12\n22:00'],['AVL','LEE','יום ש׳ 26.12\n14:30'],['EVE','SUN','יום ש׳ 26.12\n17:00'],['FUL','BRI','יום ש׳ 26.12\n17:00'],['IPS','BRE','יום ש׳ 26.12\n17:00'],['TOT','BOU','יום ש׳ 26.12\n17:00'],['HUL','LFC','יום ש׳ 26.12\n19:30'],['NEW','MCI','יום ש׳ 26.12\n22:00']];
+  var R=[['ARS',10,4,1,34],['MCI',9,4,3,31],['BRI',8,3,4,27],['LEE',7,6,3,27],['LFC',7,6,3,27],['BRE',6,7,3,25],['NEW',7,4,5,25],['HUL',6,6,4,24],['CFC',7,2,6,23],['BOU',6,5,5,23],['AVL',5,7,3,22],['TOT',5,6,5,21],['EVE',4,6,5,18],['COV',5,1,10,16],['NFO',3,6,6,15],['FUL',2,7,7,13],['SUN',3,4,8,13],['IPS',3,3,9,12],['MUN',2,5,8,11],['CRY',3,2,10,11]];
+  var L=LEAGUES[0];
+  L.teams=EPLN;L.asof='נכון ל-19.12.2026, כ-19:50 שעון ישראל';
+  L.real=L.data={
+    played:P.map(function(x){return{h:x[0],a:x[1],hs:x[2],as:x[3],d:x[4]}}),
+    next:N.map(function(x){return{h:x[0],a:x[1],t:x[2]}}),
+    rows:R.map(function(x){return{n:EPLN[x[0]],p:x[1]+x[2]+x[3],w:x[1],d:x[2],l:x[3],pts:x[4]}})
+  };
+})();
+
+// ---- נתונים אמיתיים: לה ליגה, סרייה A, בונדסליגה, ליגה 1 ----
+(function(){
+  var PAL=['#1E5AA8','#B3282D','#1F7A4D','#6A3FA0','#C46A12','#0E7C86','#8C2F5E','#3C4A5C','#A3262A','#2B6CB0','#5B7F1F','#9A3412'];
+  var real=window.realLeague=function(i,NM,P,N,R){
+    var L=LEAGUES[i];
+    Object.keys(NM).forEach(function(k){if(!BADGE[NM[k]]){var s=0;for(var q=0;q<k.length;q++)s+=k.charCodeAt(q)*(q+3);BADGE[NM[k]]=[k.slice(0,3),PAL[s%PAL.length]]}});
+    L.teams=NM;L.asof='נכון ל-19.12.2026, כ-19:50 שעון ישראל';
+    L.real=L.data={
+      played:P.map(function(x){return{h:x[0],a:x[1],hs:x[2],as:x[3],d:x[4]}}),
+      next:N.map(function(x){return{h:x[0],a:x[1],t:x[2]+'\n'+x[3]}}),
+      rows:R.map(function(x){return{n:NM[x[0]],p:x[1]+x[2]+x[3],w:x[1],d:x[2],l:x[3],pts:x[4],c:x[5],rk:x[6]}})
+    };
+  }
+  var a='יום ש׳ 19.12',b='יום ו׳ 18.12',c='יום ב׳ 14.12',d='יום א׳ 13.12',e='יום ש׳ 12.12',f='יום ו׳ 11.12',g='יום א׳ 6.12',
+  n0='היום 19.12',n1='יום א׳ 20.12',n2='יום ב׳ 21.12',j2='יום ש׳ 2.1',j3='יום א׳ 3.1',j8='יום ו׳ 8.1',j9='יום ש׳ 9.1',j15='יום ו׳ 15.1';
+
+  real(1,{OSA:'אוסאסונה',VIL:'ויאריאל',LEV:'לבאנטה',ALA:'אלאבס',RVC:'ראיו וייקאנו',MCF:'מלאגה',BAR:'ברצלונה',BET:'ריאל בטיס',RAC:'ראסינג סנטנדר',ATM:'אתלטיקו מדריד',VCF:'ולנסיה',DEP:'דפורטיבו',ATH:'אתלטיק בילבאו',RSO:'ריאל סוסיאדד',GET:'חטאפה',RMA:'ריאל מדריד',ESP:'אספניול',RCC:'סלטה ויגו',SEV:'סביליה',ELC:'אלצ׳ה'},
+   [['VCF','ESP',0,2,a],['SEV','RAC',4,0,a],['ESP','RCC',1,1,c],['RMA','OSA',5,0,d],['RSO','GET',2,0,d],['DEP','ATH',1,1,d],['ATM','VCF',2,2,d],['BET','RAC',1,1,e],['MCF','BAR',0,6,e],['VIL','RVC',2,0,e]],
+   [['OSA','VIL',n0,'19:30'],['BAR','RSO',n0,'22:00'],['RVC','MCF',n1,'15:00'],['RCC','ATM',n1,'17:15'],['ALA','ELC',n1,'19:30'],['GET','LEV',n1,'19:30'],['DEP','RMA',n1,'22:00'],['ATH','BET',n2,'22:00']],
+   [['BAR',16,0,1,48],['RMA',13,1,3,40],['ATM',11,2,4,35],['BET',9,4,3,31],['SEV',8,5,4,29],['VIL',7,4,6,25],['RSO',8,1,8,25],['ATH',6,6,4,24],['ESP',5,6,6,21],['ALA',5,6,5,21],['RAC',6,3,8,21],['OSA',5,5,7,20],['DEP',4,7,5,19],['RVC',5,3,8,18],['VCF',4,5,8,17],['RCC',2,8,6,14],['LEV',2,7,7,13],['GET',3,4,9,13],['ELC',2,6,8,12],['MCF',0,5,11,5]]);
+
+  real(2,{LAZ:'לאציו',INT:'אינטר',ACM:'מילאן',ROM:'רומא',COM:'קומו',FRO:'פרוזינונה',JUV:'יובנטוס',BFC:'בולוניה',ATA:'אטאלנטה',NAP:'נאפולי',GEN:'ג׳נואה',CAG:'קליארי',TOR:'טורינו',MON:'מונצה',SAS:'ססואולו',LEC:'לצ׳ה',FIO:'פיורנטינה',VEN:'ונציה',PAR:'פארמה',UDI:'אודינזה'},
+   [['SAS','PAR',4,1,a],['LEC','INT',1,5,b],['FRO','LAZ',2,6,b],['JUV','MON',1,2,c],['ATA','GEN',3,0,c],['NAP','ACM',1,1,d],['PAR','FIO',1,0,d],['INT','TOR',3,3,d],['LAZ','ROM',2,1,d],['COM','BFC',2,1,e]],
+   [['ACM','COM',n0,'19:00'],['ROM','JUV',n0,'21:45'],['FIO','BFC',n1,'13:30'],['TOR','CAG',n1,'16:00'],['VEN','MON',n1,'16:00'],['GEN','UDI',n1,'19:00'],['ATA','NAP',n1,'21:45'],['CAG','GEN',j2,'13:30']],
+   [['LAZ',13,3,0,42],['INT',11,4,1,37],['ACM',11,4,1,37],['ROM',10,3,2,33],['COM',10,2,4,32],['FRO',8,3,5,27],['JUV',7,3,5,24],['BFC',6,4,5,22],['ATA',6,4,5,22],['NAP',5,5,5,20],['GEN',5,2,8,17],['CAG',5,2,8,17],['TOR',4,4,7,16],['MON',5,1,9,16],['SAS',4,3,9,15],['LEC',4,1,11,13],['FIO',3,3,9,12],['VEN',3,2,10,11],['PAR',3,2,11,11],['UDI',2,3,10,9]]);
+
+  real(3,{LEV:'לברקוזן',BVB:'דורטמונד',BMU:'באיירן מינכן',SCF:'פרייבורג',RBL:'לייפציג',FCA:'אוגסבורג',SVE:'אלברסברג',SGE:'פרנקפורט',SVW:'ורדר ברמן',KOE:'קלן',VFB:'שטוטגרט',M05:'מיינץ',HSV:'המבורג',TSG:'הופנהיים',PAD:'פדרבורן',SCH:'שאלקה',UNI:'אוניון ברלין',BMG:'מנשנגלדבאך'},
+   [['LEV','SGE',4,1,a],['FCA','PAD',3,2,a],['M05','KOE',2,2,a],['SVE','HSV',1,1,a],['BMU','SVW',2,0,b],['SVW','LEV',0,3,d],['TSG','BMU',3,1,d],['M05','SCF',1,4,d],['BMG','SGE',2,2,e],['BVB','FCA',4,2,e]],
+   [['RBL','BVB',n0,'19:30'],['SCF','VFB',n1,'16:30'],['UNI','TSG',n1,'18:30'],['SCH','BMG',n1,'20:30'],['BVB','M05',j8,'21:30'],['VFB','FCA',j9,'16:30'],['TSG','SVE',j9,'16:30'],['SGE','SCH',j9,'16:30'],['KOE','SCF',j9,'16:30'],['PAD','RBL',j9,'16:30'],['BMG','BMU',j9,'19:30']],
+   [['LEV',10,1,3,31],['BVB',9,3,2,30],['BMU',8,5,1,29],['SCF',8,3,2,27],['RBL',8,1,5,25],['FCA',6,3,5,21],['SVE',6,2,6,20],['SGE',5,5,4,20],['SVW',5,4,5,19],['KOE',4,5,5,17],['VFB',5,2,6,17],['M05',5,2,7,17],['HSV',5,2,7,17],['TSG',5,1,7,16],['PAD',3,4,7,13],['SCH',2,4,7,10],['UNI',1,4,8,7],['BMG',1,3,9,6]]);
+
+  real(4,{PSG:'פריז סן ז׳רמן',OLM:'מרסיי',PAR:'פריז FC',OL:'ליון',ASM:'מונקו',REN:'רן',LIL:'ליל',FCL:'לוריאן',STB:'ברסט',RCL:'לאנס',NIC:'ניס',TFC:'טולוז',MAN:'לה מאן',EST:'טרואה',RCS:'שטרסבורג',AUX:'אוקסר',ANG:'אנז׳ה',HAC:'לה אבר'},
+   [['OL','OLM',1,2,d],['REN','ASM',4,2,d],['FCL','LIL',2,0,d],['NIC','RCL',1,2,e],['HAC','MAN',2,0,e],['STB','EST',0,1,e],['ANG','RCS',1,0,e],['PSG','PAR',2,0,e],['AUX','TFC',1,1,f],['OLM','NIC',1,0,g]],
+   [['STB','OLM',j2,'18:00'],['FCL','AUX',j2,'22:00'],['ASM','NIC',j2,'22:00'],['TFC','ANG',j2,'22:00'],['EST','REN',j2,'22:00'],['MAN','OL',j3,'16:00'],['LIL','RCS',j3,'18:15'],['PAR','HAC',j3,'18:15'],['RCL','PSG',j3,'21:45'],['OLM','LIL',j15,'21:45']],
+   [['PSG',11,2,1,35],['OLM',9,0,5,26],['PAR',7,3,4,24],['OL',7,2,5,23],['ASM',6,5,3,23],['REN',7,2,5,23],['LIL',6,4,4,22],['FCL',6,4,4,22],['STB',6,3,5,21],['RCL',6,2,6,20],['NIC',6,2,6,20],['TFC',4,6,4,18],['MAN',3,6,5,15],['EST',4,2,8,14],['RCS',4,1,9,13],['AUX',3,4,7,13],['ANG',3,2,9,11],['HAC',2,2,10,8]]);
+})();
+
+// ---- נתונים אמיתיים: NBA וליגת האלופות ----
+(function(){
+  var real=window.realLeague;
+  var a='יום ש׳ 19.12',n1='יום א׳ 20.12',n2='יום ב׳ 21.12',c8='יום ג׳ 8.12',c9='יום ד׳ 9.12',j19='יום ג׳ 19.1',j20='יום ד׳ 20.1',W='מערב',E='מזרח';
+
+  real(7,{ATL:'אטלנטה הוקס',BOS:'בוסטון סלטיקס',BKN:'ברוקלין נטס',CHA:'שארלוט הורנטס',CHI:'שיקגו בולס',CLE:'קליבלנד קאבלירס',DAL:'דאלאס מאבריקס',DEN:'דנבר נאגטס',DET:'דטרויט פיסטונס',GSW:'גולדן סטייט',HOU:'יוסטון רוקטס',IND:'אינדיאנה פייסרס',LAC:'קליפרס',LAL:'לוס אנג׳לס לייקרס',MEM:'ממפיס גריזליס',MIA:'מיאמי היט',MIL:'מילווקי באקס',MIN:'מינסוטה טימברוולבס',NOP:'ניו אורלינס פליקנס',NYK:'ניו יורק ניקס',OKC:'אוקלהומה סיטי',ORL:'אורלנדו מג׳יק',PHI:'פילדלפיה 76',PHX:'פיניקס סאנס',POR:'פורטלנד',SAC:'סקרמנטו קינגס',SAS:'סן אנטוניו ספרס',TOR:'טורונטו רפטורס',UTA:'יוטה ג׳אז',WAS:'וושינגטון ויזרדס'},
+   [['SAS','CHI',107,111,a],['MIL','PHX',113,119,a],['MIA','LAC',117,106,a],['MEM','HOU',104,131,a],['MIN','LAL',116,131,a],['NOP','SAC',112,123,a],['BKN','ORL',97,101,a],['BOS','UTA',144,129,a],['DET','CLE',118,109,a],['CHA','OKC',121,109,a],['TOR','GSW',115,112,a],['WAS','NYK',108,105,a]],
+   [['CHA','POR',n1,'01:00'],['ATL','ORL',n1,'02:00'],['DAL','CHI',n1,'03:00'],['DEN','LAL',n1,'04:00'],['BKN','WAS',n1,'22:00'],['TOR','HOU',n1,'22:30'],['MEM','PHX',n1,'23:00'],['CLE','UTA',n2,'01:00'],['MIA','SAC',n2,'01:00'],['ATL','OKC',n2,'02:00'],['NOP','SAS',n2,'02:00'],['MIL','GSW',n2,'03:00'],['BOS','DET',n2,'03:00']],
+   [['SAS',23,0,6,0,W,1],['LAL',21,0,6,0,W,2],['HOU',21,0,7,0,W,3],['MIN',20,0,9,0,W,4],['MEM',19,0,10,0,W,5],['POR',16,0,11,0,W,6],['DAL',15,0,11,0,W,7],['DEN',14,0,11,0,W,8],['OKC',14,0,13,0,W,9],['GSW',14,0,13,0,W,10],['PHX',13,0,14,0,W,11],['NOP',8,0,21,0,W,12],['UTA',7,0,22,0,W,13],['LAC',5,0,21,0,W,14],['SAC',4,0,22,0,W,15],
+    ['BOS',20,0,8,0,E,1],['PHI',19,0,9,0,E,2],['MIA',18,0,9,0,E,3],['ATL',16,0,10,0,E,4],['DET',16,0,11,0,E,5],['ORL',14,0,12,0,E,6],['NYK',15,0,13,0,E,7],['CHI',12,0,15,0,E,8],['TOR',11,0,16,0,E,9],['IND',11,0,16,0,E,10],['CLE',11,0,17,0,E,11],['WAS',10,0,18,0,E,12],['CHA',9,0,17,0,E,13],['BKN',9,0,18,0,E,14],['MIL',5,0,24,0,E,15]]);
+
+  real(6,{RMA:'ריאל מדריד',BAR:'ברצלונה',PSG:'פריז סן ז׳רמן',COM:'קומו',BET:'ריאל בטיס',BVB:'דורטמונד',LFC:'ליברפול',SPO:'ספורטינג ליסבון',ARS:'ארסנל',AVL:'אסטון וילה',MCI:'מנצ׳סטר סיטי',GAL:'גלאטסראי',INT:'אינטר',FCP:'פורטו',BRU:'קלאב ברוז׳',VIL:'ויאריאל',FEN:'פנרבחצ׳ה',BMU:'באיירן מינכן',ATM:'אתלטיקו מדריד',MUN:'מנצ׳סטר יונייטד',SHA:'שחטר דונייצק',ASK:'לאסק לינץ',VFB:'שטוטגרט',VIK:'וייקינג',NAP:'נאפולי',RBL:'לייפציג',LIL:'ליל',BOG:'בודו/גלימט',ROM:'רומא',RCL:'לאנס',PSV:'איינדהובן',SLA:'סלביה פראג',AEK:'איי אי קיי אתונה',FEY:'פיינורד',SBH:'סבאח',SLO:'סלובן ברטיסלבה'},
+   [['ARS','RMA',2,4,c9],['BVB','INT',2,1,c9],['ASK','FEN',2,2,c9],['LFC','FCP',1,2,c9],['PSV','ATM',1,1,c9],['RCL','BOG',4,0,c9],['VFB','LIL',0,1,c9],['BET','COM',0,0,c9],['SLO','SHA',0,3,c9],['AVL','PSG',1,1,c8],['BAR','MCI',2,1,c8],['BMU','SLA',3,5,c8],['MUN','RBL',1,1,c8],['NAP','BRU',2,1,c8],['AEK','GAL',3,3,c8],['ROM','SPO',0,0,c8],['VIK','FEY',3,2,c8],['VIL','SBH',4,2,c8]],
+   [['BOG','ATM',j19,'19:45'],['GAL','FEY',j19,'19:45'],['AEK','ROM',j19,'22:00'],['AVL','BVB',j19,'22:00'],['INT','LFC',j19,'22:00'],['FCP','SLA',j19,'22:00'],['LIL','SLO',j19,'22:00'],['RMA','ASK',j19,'22:00'],['VFB','BRU',j19,'22:00'],['FEN','VIL',j20,'19:45'],['SBH','NAP',j20,'19:45'],['COM','PSG',j20,'22:00'],['MUN','BMU',j20,'22:00'],['RBL','SHA',j20,'22:00'],['RCL','MCI',j20,'22:00'],['BET','ARS',j20,'22:00'],['SPO','BAR',j20,'22:00'],['VIK','PSV',j20,'22:00']],
+   [['RMA',6,0,0,18],['BAR',5,0,1,15],['PSG',4,2,0,14],['COM',4,1,1,13],['BET',4,1,1,13],['BVB',4,1,1,13],['LFC',4,0,2,12],['SPO',3,2,1,11],['ARS',3,2,1,11],['AVL',3,1,2,10],['MCI',3,1,2,10],['GAL',3,1,2,10],['INT',3,0,3,9],['FCP',3,0,3,9],['BRU',3,0,3,9],['VIL',3,0,3,9],['FEN',2,3,1,9],['BMU',2,2,2,8],['ATM',2,2,2,8],['MUN',2,2,2,8],['SHA',2,1,3,7],['ASK',2,1,3,7],['VFB',2,1,3,7],['VIK',2,1,3,7],['NAP',2,1,3,7],['RBL',2,1,3,7],['LIL',2,1,3,7],['BOG',2,1,3,7],['ROM',1,3,2,6],['RCL',2,0,4,6],['PSV',1,2,3,5],['SLA',1,1,4,4],['AEK',1,1,4,4],['FEY',1,0,5,3],['SBH',1,0,5,3],['SLO',0,0,6,0]]);
+})();
+
+(function(){
+  var lg=function(a,b){return '<div class="lg"><i class="sw"></i><span>'+a+'</span></div><div class="lg"><i class="sw s2"></i><span>'+b+'</span></div>'};
+  LEAGUES[6].cuts=[8,24];
+  LEAGUES[6].legend=lg('מקומות 1–8: מעפילות ישירות לשמינית הגמר','מקומות 9–24: משחקי פלייאוף. מקום 25 ומטה: מודחות');
+  LEAGUES[7].cuts=[6,10];
+  LEAGUES[7].legend=lg('מקומות 1–6 בכל ועידה: מעפילות ישירות לפלייאוף','מקומות 7–10: משחקי פליי-אין. מקום 11 ומטה: מחוץ לפלייאוף');
+})();
+
+// ---- נתונים אמיתיים: ליגת העל הישראלית ----
+(function(){
+  var real=window.realLeague;
+  var n0='היום 19.12',n1='יום א׳ 20.12',n2='יום ב׳ 21.12',j2='יום ש׳ 2.1',a='יום ש׳ 19.12',b='יום ו׳ 18.12',c='יום ב׳ 14.12',e='יום ש׳ 12.12',f='יום ו׳ 11.12';
+  real(5,{MTA:'מכבי תל אביב',HTA:'הפועל תל אביב',HBS:'הפועל באר שבע',MHA:'מכבי חיפה',BJE:'בית״ר ירושלים',MNE:'מכבי נתניה',SAK:'בני סכנין',HHA:'הפועל חיפה',MPT:'מכבי פתח תקווה',HPT:'הפועל פתח תקווה',HJE:'הפועל ירושלים',HRG:'הפועל רמת גן',IKS:'עירוני קרית שמונה',ITI:'עירוני טבריה'},
+   [['HTA','HHA',1,1,a],['HJE','HPT',0,1,b],['BJE','HTA',1,0,c],['HHA','HBS',1,3,c],['MTA','HJE',0,0,e],['IKS','MPT',0,0,e],['HRG','MHA',0,2,e],['SAK','MNE',0,0,e],['HPT','ITI',3,3,f]],
+   [['ITI','IKS',n0,'18:00'],['MPT','SAK',n0,'18:00'],['MNE','BJE',n0,'19:30'],['HBS','HRG',n1,'20:15'],['MHA','MTA',n2,'20:30'],['MPT','BJE',j2,'20:00'],['SAK','HHA',j2,'20:00'],['MNE','HRG',j2,'20:00'],['HTA','MTA',j2,'20:00'],['HBS','HPT',j2,'20:00'],['MHA','IKS',j2,'20:00'],['HJE','ITI',j2,'20:00']],
+   [['MTA',10,4,0,34],['HTA',9,3,3,30],['HBS',9,2,3,29],['MHA',8,1,5,25],['BJE',7,4,3,25],['MNE',6,5,3,23],['SAK',4,7,3,19],['HHA',4,5,6,17],['MPT',4,3,7,15],['HPT',3,3,9,12],['HJE',2,5,8,11],['HRG',3,1,10,10],['IKS',2,3,9,9],['ITI',3,6,5,6]]);
+  LEAGUES[5].asof='נכון ל-19.12.2026, כ-18:15 שעון ישראל';
+  LEAGUES[5].legend='<div class="lg"><span>לעירוני טבריה הופחתו תשע נקודות.</span></div>';
+})();
+
+// ---- תצוגה ----
+var state={lg:0,tab:'results'};
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function renderChips(){
+  $('#chips').innerHTML=LEAGUES.map(function(L,i){return '<button class="chip" data-i="'+i+'" aria-pressed="'+(i===state.lg)+'"><span aria-hidden="true">'+L.flag+'</span> '+esc(L.name)+'</button>'}).join('');
+}
+function renderView(){
+  var L=LEAGUES[state.lg],D=L.data,T=L.teams,h='';document.documentElement.setAttribute('data-lg',L.id);
+  $('#lgtitle').innerHTML='<span class="bigflag" aria-hidden="true">'+L.flag+'</span><span>'+esc(L.name)+'</span>';
+  var dm=$('#demo');dm.className='demo'+(L.real?' real':'');dm.textContent=L.real?L.asof:'נתוני דוגמה, לא תוצאות אמיתיות. בהמשך נחליף אותם בנתונים אמיתיים.';
+  if(state.tab==='results'){
+    h='<div class="card">'+D.played.slice(0,L.real?18:6).map(function(m,i,arr){
+      var hw=m.hs>m.as,aw=m.as>m.hs,hd=(m.d&&(i===0||arr[i-1].d!==m.d))?'<div class="round">'+m.d+'</div>':'';
+      return hd+'<div class="match">'+tm(T[m.h],hw?' w':'',0)+'<div class="score"><span class="'+(aw?'':hw?'lo':'')+'">'+m.as+'</span><i>–</i><span class="'+(hw?'':aw?'lo':'')+'">'+m.hs+'</span></div>'+tm(T[m.a],aw?' w':'',1)+'</div>';
+    }).join('')+'</div>';
+  }else if(state.tab==='fixtures'){
+    h='<div class="card">'+D.next.map(function(m){
+      return '<div class="match">'+tm(T[m.h],'',0)+(function(p){return '<div class="when"><span>'+esc(p[0])+'</span><b>'+esc(p[1]||'')+'</b></div>'})(String(m.t).split('\n'))+tm(T[m.a],'',1)+'</div>';
+    }).join('')+'</div>';
+  }else{
+    var f=L.type==='f',g=f&&D.rows[0].gf!==undefined,cc=function(r,i){var k=r.rk||i+1,c=L.cuts?(k<=L.cuts[0]?'z1':k<=L.cuts[1]?'z2':''):'';if(L.cuts&&k===L.cuts[0])c+=' cut1';else if(L.cuts&&k===L.cuts[1])c+=' cut2';return c?' class="'+c.trim()+'"':''};
+    h='<div class="card tablewrap"><table><thead><tr><th class="pos">#</th><th class="n">קבוצה</th><th>מש׳</th><th>נ׳</th>'+(f?'<th>ת׳</th>':'')+'<th>ה׳</th>'+(f?(g?'<th>הפרש</th>':'')+'<th>נק׳</th>':'<th>% נצ׳</th>')+'</tr></thead><tbody>'+
+    D.rows.map(function(r,i){
+      var gd=r.gf-r.ga,gc=gd>0?'gdp':gd<0?'gdn':'',gs=(gd>0?'+':'')+gd;
+      return (r.c&&(i===0||D.rows[i-1].c!==r.c)?'<tr><td colspan="9" class="gh">'+r.c+'</td></tr>':'')+'<tr'+cc(r,i)+'><td class="pos">'+(r.rk||i+1)+'</td><td class="n"><span class="tcell">'+crest(r.n)+'<span>'+esc(r.n)+'</span></span></td><td>'+r.p+'</td><td>'+r.w+'</td>'+(f?'<td>'+r.d+'</td>':'')+'<td>'+r.l+'</td>'+
+        (f?(g?'<td class="'+gc+'" dir="ltr">'+gs+'</td>':'')+'<td class="pts">'+r.pts+'</td>':'<td class="pts">'+Math.round(r.w/r.p*100)+'%</td>')+'</tr>';
+    }).join('')+'</tbody></table></div>'+(L.legend?'<div class="legend">'+L.legend+'</div>':'');
+  }
+  $('#view').innerHTML=h;
+}
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;state.lg=+b.dataset.i;renderChips();renderView()});
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab');if(!b)return;state.tab=b.dataset.t;
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===b)});renderView();
+});
+$('#theme').addEventListener('click',function(){
+  var r=document.documentElement,dark=r.getAttribute('data-theme')?r.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.setAttribute('data-theme',dark?'light':'dark');
+});
+renderChips();renderView();
+
+// ---- נתונים עדכניים: תחילה הצילום המוטמע בדף (זמין לכולם), ואחריו המאגר החי למי שמחובר ----
+(function(){
+  var PAL=['#1E5AA8','#B3282D','#1F7A4D','#6A3FA0','#C46A12','#0E7C86','#8C2F5E','#3C4A5C','#A3262A','#2B6CB0','#5B7F1F','#9A3412'];
+  function apply(id,x){
+    var L=LEAGUES.filter(function(l){return l.id===id})[0];
+    if(!L||!x||!x.rows)return false;
+    Object.keys(x.teams||{}).forEach(function(k){var n=x.teams[k];if(!BADGE[n]){var s=0;for(var q=0;q<k.length;q++)s+=k.charCodeAt(q)*(q+3);BADGE[n]=[k.slice(0,3),PAL[s%PAL.length]]}});
+    L.teams=x.teams;L.asof=x.asof||L.asof;L.real=true;
+    L.data={played:x.played||[],next:x.next||[],rows:x.rows};
+    return true;
+  }
+  try{
+    var S=JSON.parse(document.getElementById('seed').textContent),ch=false;
+    Object.keys(S).forEach(function(id){if(apply(id,S[id]))ch=true});
+    if(ch)renderView();
+  }catch(e){}
+  if(!window.claude||!claude.use)return;
+  claude.use('db').then(function(db){
+    if(!db)return;
+    db.collection('leagues').onSnapshot(function(snap){
+      var ch=false;
+      snap.docs.forEach(function(d){if(apply(d.id,d.data()))ch=true});
+      if(ch)renderView();
+    },function(){});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
